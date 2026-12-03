@@ -6,6 +6,8 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#terminal-setup">Terminal setup</a> ·
+  <a href="#cli-tour">CLI tour</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#runtime-versions">Runtime versions</a> ·
   <a href="#development">Development</a>
@@ -30,6 +32,52 @@ bun run setup
 
 Use **↑** and **↓** to move, **Enter** to select, and **q** to quit. To install the `little` command into `~/.local/bin`, run `bun run install:local` from the checkout.
 
+## Terminal setup
+
+With Homebrew available, install eza and link the project’s Zsh and Starship configs:
+
+```bash
+bun run little -- install dotfiles eza zshrc starship
+exec zsh
+```
+
+The `terminal-tools` bundle also installs eza. In the linked Zsh config, `ls` uses eza when it’s available, with icons and directories first. Use `l` for `eza -la --icons --git`, `ll` for human-readable sizes, and `lt` for a two-level tree. `command ls` calls the system utility.
+
+![Zsh session with the Gruvbox Starship prompt, Git status, and eza listings and tree view](./docs/assets/terminal-eza.png)
+
+## CLI tour
+
+The three catalogs show what’s installed, what’s missing, and what the current OS supports. In a catalog, press **Space** to toggle a selection, **Enter** to install, **u** to update, or **c** to check. Press **d** to preview an install or update. The examples below show the CLI on macOS.
+
+<details>
+<summary>Developer tools, desktop apps, and dotfiles</summary>
+
+![Developer tools catalog with Go, Rust, Node, and Bun managers and installation status](./docs/assets/developer-tools.png)
+
+![Desktop apps catalog showing installed, missing, and unsupported apps](./docs/assets/desktop-apps.png)
+
+![Dotfiles catalog with eza, fonts, Zsh, Starship, Git, and Neovim](./docs/assets/dotfiles.png)
+
+</details>
+
+<details>
+<summary>Install and update previews</summary>
+
+![Completed dry-run installation of the Zsh config](./docs/assets/install-preview.png)
+
+![Completed dry-run update of eza](./docs/assets/update-preview.png)
+
+</details>
+
+Choose **Doctor** from the home menu to check all supported items in one run. The results show which checks passed and which items need attention. **Update everything** runs updates for installed items.
+
+<details>
+<summary>Doctor report</summary>
+
+![Doctor report showing the results of checking developer tools, desktop apps, and dotfiles](./docs/assets/doctor.png)
+
+</details>
+
 ## Commands
 
 The same catalog is available from scripts. Use `bun run little --` in the checkout or `little` after installing the launcher.
@@ -38,6 +86,7 @@ The same catalog is available from scripts. Use `bun run little --` in the check
 | --------------------------------- | ------------------------------------------------- |
 | `little list`                     | List tools, apps, and dotfiles with their status. |
 | `little check dotfiles`           | Check the terminal and dotfile setup.             |
+| `little install eza`              | Install eza on its own through Homebrew.          |
 | `little install gh bun --dry-run` | Preview installing GitHub CLI and managed Bun.    |
 | `little install gh bun`           | Install those items if they’re missing.           |
 | `little update developer-tools`   | Update installed items in the developer catalog.  |
@@ -67,6 +116,8 @@ runtime-use node project
 ```
 
 The same command accepts `rust`, `bun`, and `go`. Manual selections survive `cd` in the current shell without editing any project files.
+
+![Zsh session switching Node versions and returning to the project pin](./docs/assets/terminal-runtimes.png)
 
 ## Development
 
