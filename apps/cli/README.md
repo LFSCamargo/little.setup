@@ -27,7 +27,7 @@ node dist/main.js update dotfiles
 - `src/modules/engine`: spawns the engine and parses its event protocol
 - `src/modules/run`: a pure reducer that turns engine events into run state
 - `src/modules/theme`: gruvbox palette and gradient helpers
-- `src/ui/components`: the Sprocket mascot, gradient title, loaders, progress bar
+- `src/ui/components`: the Bender mascot, gradient title, loaders, progress bar
 - `src/ui/screens`: splash, home, group picker, live run
 - `src/commands`: headless subcommands for scripts and non-TTY use
 

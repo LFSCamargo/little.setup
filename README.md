@@ -1,88 +1,77 @@
-# little.setup
+<h1 align="center">little.setup</h1>
 
-> Simple CLI that will help me decide the tools, replace, install, update, this will basically bootstrap/maintain/update my mac setup with things i'll need
+<p align="center">
+  <strong>Set up a fresh Mac or Linux machine, then keep it up to date.</strong>
+</p>
 
-Bootstrapped with **little.bootstrapper**, a library and CLI for consistent project setup.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#runtime-versions">Runtime versions</a> ·
+  <a href="#development">Development</a>
+</p>
 
-## Quickstart & External Pipeline
+<p align="center">
+  <img src="./docs/assets/little-setup-welcome.png" width="740" alt="The little.setup terminal welcome screen. Bender says 'Welcome to Little Setup, baby!' next to the setup menu." />
+</p>
 
-Run the standalone delivery pipeline outside the CLI:
+Pick the developer tools, desktop apps, and dotfiles you want from the terminal menu. Run **Doctor** to see what’s installed, preview an install with `--dry-run`, or update everything you already have.
 
-```bash
-./scripts/pipeline.sh --all
-```
+## Quick start
 
-See [docs/PIPELINE.md](./docs/PIPELINE.md) for full pipeline stages, root-only linting, and workspace verification.
-
-## Stack
-
-- **Languages**: typescript
-- **Package Manager**: bun
-- **Root Linter**: oxlint (root only)
-- **Root Formatter**: Prettier (enabled at root by default)
-- **Frameworks**: vitest, ink
-- **Separated UI Packages**: None
-- **Architecture**: modular (module-based)
-- **File Naming**: apps/cli: kebab-case
-- **Test Coverage**: Enabled (80% threshold)
-- **AI Agents**: opencode, antigravity, claude, codex, cursor
-
-## Usage
+You’ll need **Bun** to install dependencies, **Node.js** to run the CLI, and **Rust with Cargo** to build the engine.
 
 ```bash
+git clone https://github.com/LFSCamargo/little.setup.git
+cd little.setup
 bun install
-bun run setup        # builds the Rust engine and the Ink CLI, then opens the UI
-bun run little -- list
-bun run little -- install developer-tools --dry-run
+bun run setup
 ```
 
-### Runtime versions
+Use **↑** and **↓** to move, **Enter** to select, and **q** to quit. To install the `little` command into `~/.local/bin`, run `bun run install:local` from the checkout.
 
-The developer-tools bootstrap installs rustup, BunVM, nvm, and GVM. The linked Zsh config reads
-project versions on startup and when changing directories, including from nested directories.
+## Commands
 
-| Runtime | Project file                              | Install another version            |
-| ------- | ----------------------------------------- | ---------------------------------- |
-| Rust    | `rust-toolchain.toml` or `rust-toolchain` | `rustup toolchain install nightly` |
-| Bun     | `.bun-version`                            | `bunvm install 1.4.5`              |
-| Node    | `.nvmrc`                                  | `nvm install 22`                   |
-| Go      | `.go-version`                             | `gvm install go1.27.4 -B`          |
+The same catalog is available from scripts. Use `bun run little --` in the checkout or `little` after installing the launcher.
 
-Use `runtime-use bun 1.4.5` to switch Bun in the current shell, and `runtime-use bun project`
-to follow project pins again. The same commands accept `rust`, `node`, and `go`. Manual selections
-survive `cd` for that shell session, and the commands leave the project files untouched.
+| Command                           | What it does                                      |
+| --------------------------------- | ------------------------------------------------- |
+| `little list`                     | List tools, apps, and dotfiles with their status. |
+| `little check dotfiles`           | Check the terminal and dotfile setup.             |
+| `little install gh bun --dry-run` | Preview installing GitHub CLI and managed Bun.    |
+| `little install gh bun`           | Install those items if they’re missing.           |
+| `little update developer-tools`   | Update installed items in the developer catalog.  |
 
-## Agent skills and rules
+The catalog is organized into three groups:
 
-`.ai/` is the only place skills and rules are written. `bun run skills:sync` creates a small pointer
-file in each agent's own folder that only tells the agent to read the matching `.ai/` file. It
-covers every agent listed in `bootstrap.config.json` (`stack.agents`):
+- **`developer-tools`** includes Homebrew, GitHub CLI, language managers, and developer utilities.
+- **`apps`** includes desktop apps, with availability based on the operating system.
+- **`dotfiles`** includes Zsh, the Gruvbox Starship prompt, Git config, and the Neovim setup.
 
-| Agent       | Skills                              | Rules                                            |
-| ----------- | ----------------------------------- | ------------------------------------------------ |
-| Claude Code | `.claude/skills/`                   | `.claude/rules/<rule>.md`                        |
-| Cursor      | `.cursor/skills/`                   | `.cursor/rules/<rule>.mdc` (`alwaysApply`)       |
-| Antigravity | `.agents/skills/`                   | `.agents/rules/<rule>.md`                        |
-| Codex       | `.codex/skills/`, `.agents/skills/` | `AGENTS.md`                                      |
-| OpenCode    | `.opencode/skills/`                 | `AGENTS.md` + `opencode.json` → `.ai/rules/*.md` |
+## Runtime versions
 
-Don't edit the copies. Change `.ai/` and run `bun run skills:sync` again; it also removes copies
-of deleted skills or rules, and it never overwrites a file you wrote by hand.
-`bun run skills:check` (which the pipeline runs) fails if a copy is missing or out of date.
+The supplied Zsh config follows project version files on shell startup and after `cd`, including when you enter a nested directory.
 
-## Workspaces
+| Runtime | Manager | Project version file                      |
+| ------- | ------- | ----------------------------------------- |
+| Rust    | rustup  | `rust-toolchain.toml` or `rust-toolchain` |
+| Bun     | BunVM   | `.bun-version`                            |
+| Node.js | nvm     | `.nvmrc`                                  |
+| Go      | GVM     | `.go-version`                             |
 
-The Ink app is only the UI. All checks, installs and updates run in a Rust Cargo workspace
-(`Cargo.toml` at the root).
+Switch to another installed version for the current shell, then return to the project’s version when you’re done.
 
-### Apps
+```zsh
+runtime-use node 26.13.1
+runtime-use node project
+```
 
-- `apps/cli`: Ink + React UI and headless commands (see [apps/cli/README.md](./apps/cli/README.md))
+The same command accepts `rust`, `bun`, and `go`. Manual selections survive `cd` in the current shell without editing any project files.
 
-### Packages (Rust crates)
+## Development
 
-- `packages/core` (`little-core`): the item/step/check model, OS detection, the step executor, and the NDJSON event protocol
-- `packages/developer-tools` (`little-developer-tools`): brew, gh, git, rust, go, nvm/node/npm, yarn, pnpm, bun, React Native, docker, Claude Code, OpenCode, Antigravity, Codex, Cursor CLI, Grok Build, CLI extras
-- `packages/user-apps` (`little-user-apps`): Homebrew casks on macOS, Flatpak on Linux, and DMGs from GitHub releases (Cra, Orbit)
-- `packages/dotfiles` (`little-dotfiles`): terminal tools, Monocraft Nerd Font (via nvim.setup), zsh, starship, gitconfig and nvim.setup; config files live in `assets/`
-- `packages/engine` (`little-engine`): the binary the UI runs (`hello`, `catalog`, `run <install|update|check>`)
+The [Ink CLI](./apps/cli/README.md) renders the interface and spawns the [Rust engine](./packages/engine). The engine combines the developer-tools, apps, and dotfiles catalogs and streams progress back to the CLI as newline-delimited JSON.
+
+Run `./scripts/pipeline.sh --all` for the [standalone validation pipeline](./docs/PIPELINE.md). Agent rules and skills live in [`.ai/`](./.ai). After changing them, run `bun run skills:sync` to refresh the agent-specific pointers and `bun run skills:check` to verify them.
+
+Scaffolded with [little.bootstrapper](https://github.com/LFSCamargo/little.bootstrapper).
