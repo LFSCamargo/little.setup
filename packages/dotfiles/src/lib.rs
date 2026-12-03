@@ -53,6 +53,9 @@ pub fn catalog() -> Vec<Item> {
             Check::BrewFormulas(TERMINAL_TOOLS.iter().map(|s| s.to_string()).collect()),
             PerOs::both(TERMINAL_TOOLS.iter().map(|t| brew(t)).collect()))
             .update(PerOs::both(vec![upgrade(TERMINAL_TOOLS)])),
+        Item::new(GROUP, "eza", "eza", "ls replacement with icons, Git status, and tree views",
+            bin("eza", &[]), PerOs::both(vec![brew("eza")]))
+            .update(PerOs::both(vec![upgrade(&["eza"])])),
         Item::new(GROUP, "fonts", "Monocraft Nerd Font", "Monocraft with Nerd icons baked in (via nvim.setup)",
             fonts_check,
             PerOs::split(vec![cask("font-fira-code-nerd-font"), sh(&fonts_script())], vec![sh(&fonts_script())])),
@@ -86,5 +89,19 @@ mod tests {
     fn fonts_use_nvim_setup_script() {
         let s = fonts_script();
         assert!(s.contains("scripts/fonts.sh") && s.contains(NVIM_SETUP_REPO));
+    }
+
+    #[test]
+    fn eza_installs_on_its_own_and_with_terminal_tools() {
+        use little_core::Os;
+
+        let items = catalog();
+        for id in ["eza", "terminal-tools"] {
+            let item = items.iter().find(|item| item.id == id).unwrap();
+            for os in [Os::Macos, Os::Linux] {
+                let steps = item.install.for_os(os).unwrap();
+                assert!(steps.iter().any(|step| step.label() == "brew install eza"));
+            }
+        }
     }
 }

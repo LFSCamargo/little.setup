@@ -3,7 +3,7 @@
   alias ls='eza --icons --group-directories-first'
   alias l='eza -la --icons --git'
   alias ll='eza -lah --icons --git --group-directories-first'
-  alias lt='eza --tree --level=2 --icons'
+  alias lt='eza --tree --level=2 --icons=auto'
 }
 (( $+commands[bat] )) && alias cat='bat --paging=never --style=plain'
 alias v='nvim' vim='nvim'
