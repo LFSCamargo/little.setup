@@ -1,17 +1,14 @@
 # little.setup · starship — gruvbox warm powerline
-# Same warm chrome as nvim.setup's statusline: orange → yellow → amber → dark grays.
+# Warm Gruvbox segments with grayscale Git sections.
 "$schema" = 'https://starship.rs/config-schema.json'
 # Warp draws each command as its own block, so no extra blank line
 add_newline = false
 palette = 'gruvbox_warm'
 
 format = """
-[](warm_orange)\
 $username\
 [](fg:prev_bg bg:warm_yellow)\
 $directory\
-([](fg:prev_bg bg:warm_amber)$git_branch)\
-([](fg:prev_bg bg:git_status)$git_status)\
 ([](fg:prev_bg bg:node)$nodejs)\
 ([](fg:prev_bg bg:warm_power)$bun)\
 ([](fg:prev_bg bg:rust)$rust)\
@@ -21,18 +18,24 @@ $directory\
 ([](fg:prev_bg bg:duration)$cmd_duration)\
 [](fg:prev_bg bg:warm_bar)\
 $time\
-[](fg:prev_bg) \
+([](fg:prev_bg bg:git_branch)$git_branch)\
+([](fg:prev_bg bg:git_status)$git_status)\
+[](fg:prev_bg)\
 $line_break$character"""
 
 # nvim.setup gruvbox chrome (modules/themes/catalog.lua)
 [palettes.gruvbox_warm]
 warm_orange = '#d65d0e'  # visual
 warm_yellow = '#d79921'  # normal
-warm_amber = '#b57614'   # command
 warm_power = '#504a31'   # power
 warm_sep = '#665c54'     # sep
 warm_bar = '#3c3836'     # bar
-git_status = '#d99d50'
+git_branch = '#555555'
+git_status = '#303030'
+git_neutral = '#d5d5d5'
+git_modified = '#fabd2f'
+git_untracked = '#b8bb26'
+git_deleted = '#fb4934'
 node = '#47413c'
 rust = '#705244'
 go = '#4a433b'
@@ -61,13 +64,24 @@ truncation_symbol = '…/'
 'work' = '󰲋 '
 
 [git_branch]
-symbol = ''
-style = 'fg:ink bg:warm_amber'
+symbol = '󰊢'
+style = 'fg:git_neutral bg:git_branch'
 format = '[ $symbol $branch ]($style)'
 
 [git_status]
-style = 'fg:ink bg:git_status'
-format = '([ $all_status$ahead_behind ]($style))'
+style = 'fg:git_neutral bg:git_status'
+format = '([ $modified$untracked$deleted$conflicted$staged$renamed$typechanged$stashed$ahead_behind]($style))'
+conflicted = '${count} U '
+staged = '${count} A '
+modified = '[${count} M](fg:git_modified bg:git_status) '
+renamed = '${count} R '
+deleted = '[${count} X](fg:git_deleted bg:git_status) '
+typechanged = '${count} T '
+untracked = '[${count} ?](fg:git_untracked bg:git_status) '
+stashed = '${count} \$ '
+ahead = '${count} ⬆ '
+behind = '${count} ⬇ '
+diverged = '${ahead_count} ⬆ ${behind_count} ⬇ '
 
 [nodejs]
 symbol = ''
