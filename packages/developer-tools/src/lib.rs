@@ -8,6 +8,49 @@ pub const GROUP: &str = "developer-tools";
 
 const NVM: &str = r#"export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh""#;
 const NVM_VERSION: &str = "v0.40.3";
+const BUN_VERSION: &str = "1.4.5";
+const GO_VERSION: &str = "go1.27.4";
+const BUNVM_REV: &str = "2ed7e4295c4e3bc9a1ee0d3511edaba13c517735";
+const GVM_REV: &str = "dd652539fa4b771840846f8319fad303c7d0a8d2";
+
+fn install_bun() -> String {
+    format!(r#"export BUNVM_DIR="${{BUNVM_DIR:-$HOME/.bunvm}}"
+if [ ! -r "$BUNVM_DIR/bunvm.sh" ]; then
+  git init -q "$BUNVM_DIR"
+  git -C "$BUNVM_DIR" fetch -q --depth 1 https://github.com/privjaac/bunvm.git {BUNVM_REV}
+  git -C "$BUNVM_DIR" checkout -q --detach FETCH_HEAD
+fi
+. "$BUNVM_DIR/bunvm.sh"
+bunvm install {BUN_VERSION}
+test -x "$BUNVM_DIR/versions/bun-{BUN_VERSION}/bin/bun""#)
+}
+
+fn install_go() -> String {
+    format!(r#"cd /
+export GVM_ROOT="${{GVM_ROOT:-$HOME/.gvm}}"
+if [ ! -r "$GVM_ROOT/scripts/gvm" ]; then
+  if [ "$GVM_ROOT" != "$HOME/.gvm" ]; then
+    echo "Install GVM at $GVM_ROOT first or use the default ~/.gvm location" >&2
+    exit 1
+  fi
+  installer=$(mktemp)
+  trap 'rm -f -- "$installer"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/moovweb/gvm/{GVM_REV}/binscripts/gvm-installer -o "$installer"
+  GOROOT=$(go env GOROOT 2>/dev/null || true) GVM_NO_UPDATE_PROFILE=1 bash "$installer" {GVM_REV}
+fi
+# GVM probes for an optional default environment during initialization.
+set +e
+. "$GVM_ROOT/scripts/gvm"
+set -e
+declare -F gvm >/dev/null
+if [ ! -x "$GVM_ROOT/gos/{GO_VERSION}/bin/go" ]; then
+  gvm install {GO_VERSION} -B
+fi
+test -x "$GVM_ROOT/gos/{GO_VERSION}/bin/go"
+if [ ! -s "$GVM_ROOT/environments/default" ]; then
+  if ! gvm use {GO_VERSION} --default; then exit 1; fi
+fi"#)
+}
 
 /// Formulae already in daily use on the main machine.
 pub const EXTRAS: &[&str] = &[
@@ -37,11 +80,13 @@ pub fn catalog() -> Vec<Item> {
             PerOs::split(vec![brew("git"), brew("git-lfs"), brew("gnupg"), brew("pinentry-mac")],
                          vec![brew("git"), brew("git-lfs"), brew("gnupg")]))
             .update(PerOs::both(vec![upgrade(&["git", "git-lfs", "gnupg"])])),
-        item("rust", "Rust", "rustup + stable toolchain", bin("rustc", &["--version"]),
+        item("rust", "Rust + rustup", "Rust toolchain manager with stable Rust", bin("rustup", &["toolchain", "list"]),
             PerOs::both(vec![sh("curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path")]))
             .update(PerOs::both(vec![sh("rustup update")])),
-        item("go", "Go", "The Go toolchain", bin("go", &["version"]), brew_both("go"))
-            .update(PerOs::both(vec![upgrade(&["go"])])),
+        item("go", "Go + GVM", "Go toolchain manager with a default Go release",
+            Check::Shell(format!(r#"root="${{GVM_ROOT:-$HOME/.gvm}}"; [ -r "$root/scripts/gvm" ] && "$root/gos/{GO_VERSION}/bin/go" version"#)),
+            PerOs::both(vec![sh(&install_go())]))
+            .update(PerOs::both(vec![sh(&install_go())])),
         item("nvm", "nvm + Node LTS", "Node version manager with the LTS release", Check::Shell(nvm_node),
             PerOs::both(vec![sh(&format!(
                 "curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/{NVM_VERSION}/install.sh | PROFILE=/dev/null bash\n{NVM}\nnvm install --lts\nnvm alias default 'lts/*'"))]))
@@ -53,9 +98,10 @@ pub fn catalog() -> Vec<Item> {
             .update(PerOs::both(vec![upgrade(&["yarn"])])),
         item("pnpm", "pnpm", "Fast, disk-efficient package manager", bin("pnpm", &["-v"]), brew_both("pnpm"))
             .update(PerOs::both(vec![upgrade(&["pnpm"])])),
-        item("bun", "Bun", "JS runtime, bundler and package manager", bin("bun", &["-v"]),
-            PerOs::split(vec![brew("oven-sh/bun/bun")], vec![sh("curl -fsSL https://bun.sh/install | bash")]))
-            .update(PerOs::split(vec![upgrade(&["bun"])], vec![sh("bun upgrade")])),
+        item("bun", "Bun + BunVM", "Bun runtime with project version switching",
+            Check::Shell(format!(r#"root="${{BUNVM_DIR:-$HOME/.bunvm}}"; [ -r "$root/bunvm.sh" ] && "$root/versions/bun-{BUN_VERSION}/bin/bun" --version"#)),
+            PerOs::both(vec![sh(&install_bun())]))
+            .update(PerOs::both(vec![sh(&install_bun())])),
         item("react-native", "React Native toolchain", "watchman, CocoaPods, JDK 17, Android Studio",
             Check::All(vec![bin("watchman", &["-v"]), bin("java", &[]), Check::Any(vec![bin("pod", &["--version"]), Check::Shell("[ \"$(uname)\" = Linux ]".into())])]),
             PerOs::split(
