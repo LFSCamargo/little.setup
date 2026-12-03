@@ -1,0 +1,11 @@
+{
+  "name": "@little.setup/user-apps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rust crate: desktop apps catalog",
+  "scripts": {
+    "build": "cargo build --release -p little-user-apps",
+    "test": "cargo test -p little-user-apps",
+    "typecheck": "cargo check -p little-user-apps"
+  }
+}

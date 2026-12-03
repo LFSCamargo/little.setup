@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "little.setup",
+    "description": "Simple CLI that will help me decide the tools, replace, install, update, this will basically bootstrap/maintain/update my mac setup with things i'll need",
+    "author": "lfscamargo",
+    "codeowners": true
+  },
+  "stack": {
+    "applicationTypes": ["cli"],
+    "languages": ["typescript"],
+    "packageManager": "bun",
+    "monorepo": true,
+    "useMakefiles": false,
+    "linter": "oxlint",
+    "prettier": true,
+    "frameworks": ["vitest", "ink"],
+    "tools": [
+      "ai-memory",
+      "commitlint-husky-prettier",
+      "security-checker",
+      "spaghetti-checker",
+      "complexity-checker",
+      "commit-separately",
+      "docs-pruner",
+      "nx-workspace-audit",
+      "playwright-e2e-author",
+      "mcp-security-audit"
+    ],
+    "agents": ["opencode", "antigravity", "claude", "codex", "cursor"],
+    "mcps": ["ai-memory", "context7", "nx"],
+    "domains": ["devtools"]
+  },
+  "workspace": {
+    "apps": [
+      {
+        "name": "cli",
+        "language": "typescript",
+        "framework": "ink",
+        "kind": "cli",
+        "fileNaming": "kebab-case"
+      }
+    ],
+    "packages": []
+  },
+  "architecture": {
+    "pattern": "modular",
+    "folderOrganization": "module-based",
+    "fileNaming": "kebab-case",
+    "testOrganization": "dedicated-tests",
+    "strictBoundaries": true,
+    "pathAliases": true,
+    "barrelExports": true,
+    "exampleModule": true
+  },
+  "testing": {
+    "coverage": {
+      "enabled": true,
+      "threshold": 80
+    }
+  }
+}

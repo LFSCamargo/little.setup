@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+  "packages/core",
+  "packages/developer-tools",
+  "packages/user-apps",
+  "packages/dotfiles",
+  "packages/engine",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive"] }
+little-core = { path = "packages/core" }
+little-developer-tools = { path = "packages/developer-tools" }
+little-user-apps = { path = "packages/user-apps" }
+little-dotfiles = { path = "packages/dotfiles" }
+
+[profile.release]
+strip = true
+lto = "thin"

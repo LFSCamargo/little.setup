@@ -1,0 +1,15 @@
+node_modules/
+dist/
+artifacts/
+cache/
+out/
+.next/
+.nuxt/
+.output/
+.nx/
+coverage/
+target/
+.env*
+!.env.example
+*.tsbuildinfo
+.yarn/install-state.gz

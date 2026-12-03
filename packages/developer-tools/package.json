@@ -1,0 +1,11 @@
+{
+  "name": "@little.setup/developer-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rust crate: developer tools catalog",
+  "scripts": {
+    "build": "cargo build --release -p little-developer-tools",
+    "test": "cargo test -p little-developer-tools",
+    "typecheck": "cargo check -p little-developer-tools"
+  }
+}

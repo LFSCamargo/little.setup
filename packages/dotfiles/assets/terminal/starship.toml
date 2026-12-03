@@ -1,0 +1,115 @@
+# little.setup · starship — gruvbox warm powerline
+# Same warm chrome as nvim.setup's statusline: orange → yellow → amber → dark grays.
+"$schema" = 'https://starship.rs/config-schema.json'
+# Warp draws each command as its own block, so no extra blank line
+add_newline = false
+palette = 'gruvbox_warm'
+
+format = """
+[](warm_orange)\
+$username\
+[](fg:prev_bg bg:warm_yellow)\
+$directory\
+([](fg:prev_bg bg:warm_amber)$git_branch)\
+([](fg:prev_bg bg:git_status)$git_status)\
+([](fg:prev_bg bg:node)$nodejs)\
+([](fg:prev_bg bg:warm_power)$bun)\
+([](fg:prev_bg bg:rust)$rust)\
+([](fg:prev_bg bg:go)$golang)\
+([](fg:prev_bg bg:python)$python)\
+([](fg:prev_bg bg:warm_sep)$docker_context)\
+([](fg:prev_bg bg:duration)$cmd_duration)\
+[](fg:prev_bg bg:warm_bar)\
+$time\
+[](fg:prev_bg) \
+$line_break$character"""
+
+# nvim.setup gruvbox chrome (modules/themes/catalog.lua)
+[palettes.gruvbox_warm]
+warm_orange = '#d65d0e'  # visual
+warm_yellow = '#d79921'  # normal
+warm_amber = '#b57614'   # command
+warm_power = '#504a31'   # power
+warm_sep = '#665c54'     # sep
+warm_bar = '#3c3836'     # bar
+git_status = '#d99d50'
+node = '#47413c'
+rust = '#705244'
+go = '#4a433b'
+python = '#654d29'
+duration = '#544642'
+ink = '#1d2021'
+fg = '#ebdbb2'
+muted = '#a89984'
+accent = '#fabd2f'
+red = '#cc241d'
+
+[username]
+show_always = true
+style_user = 'bg:warm_orange fg:ink bold'
+style_root = 'bg:warm_orange fg:ink bold'
+format = '[ $user ]($style)'
+
+[directory]
+style = 'fg:ink bg:warm_yellow bold'
+format = '[ $path ]($style)'
+truncation_length = 3
+truncation_symbol = '…/'
+[directory.substitutions]
+'Documents' = '󰈙 '
+'Downloads' = ' '
+'work' = '󰲋 '
+
+[git_branch]
+symbol = ''
+style = 'fg:ink bg:warm_amber'
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = 'fg:ink bg:git_status'
+format = '([ $all_status$ahead_behind ]($style))'
+
+[nodejs]
+symbol = ''
+style = 'fg:accent bg:node'
+format = '[ $symbol( $version) ]($style)'
+[bun]
+symbol = ''
+style = 'fg:accent bg:warm_power'
+format = '[ $symbol( $version) ]($style)'
+[rust]
+symbol = ''
+style = 'fg:accent bg:rust'
+format = '[ $symbol( $version) ]($style)'
+[golang]
+symbol = ''
+style = 'fg:accent bg:go'
+format = '[ $symbol( $version) ]($style)'
+[python]
+symbol = ''
+style = 'fg:accent bg:python'
+format = '[ $symbol( $version) ]($style)'
+
+[docker_context]
+symbol = ''
+style = 'fg:fg bg:warm_sep'
+format = '[ $symbol( $context) ]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = 'fg:fg bg:duration'
+format = '[ 󱦟 $duration ]($style)'
+
+[time]
+disabled = false
+time_format = '%R'
+style = 'bg:warm_bar'
+format = '[[  $time ](fg:muted bg:warm_bar)]($style)'
+
+[line_break]
+disabled = false
+
+[character]
+success_symbol = '[❯](bold fg:accent)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:warm_orange)'

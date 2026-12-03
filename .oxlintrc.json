@@ -1,0 +1,15 @@
+{
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "ignorePatterns": [
+    "dist",
+    ".next",
+    "coverage",
+    "node_modules"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off"
+  }
+}

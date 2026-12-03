@@ -1,0 +1,17 @@
+[package]
+name = "little-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "little.setup execution backbone; speaks NDJSON to the Ink UI"
+
+[[bin]]
+name = "little-engine"
+path = "src/main.rs"
+
+[dependencies]
+little-core.workspace = true
+little-developer-tools.workspace = true
+little-user-apps.workspace = true
+little-dotfiles.workspace = true
+clap.workspace = true

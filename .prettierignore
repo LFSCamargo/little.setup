@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.nuxt
+.output
+coverage
+.nx
+target
+.yarn
+*.lock
+pnpm-lock.yaml
+package-lock.json
+artifacts
+cache
+out

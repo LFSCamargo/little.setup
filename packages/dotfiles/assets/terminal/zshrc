@@ -1,0 +1,79 @@
+# ───────────────────────────────────────────────────────────────
+#  little.setup · zsh — gruvbox dark, starship, matches nvim.setup
+#  Managed by packages/dotfiles/setup-terminal.sh
+#  Put machine-only tweaks in ~/.zshrc.local (not tracked).
+# ───────────────────────────────────────────────────────────────
+
+# Homebrew
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  [[ -x $b ]] && eval "$($b shellenv)" && break
+done
+
+export EDITOR=nvim VISUAL=nvim PAGER=less
+export LANG=en_US.UTF-8
+typeset -U path
+path=($HOME/.local/bin $HOME/.cargo/bin $HOME/go/bin $HOME/.bun/bin $path)
+export BUN_INSTALL="$HOME/.bun"
+export PNPM_HOME="$HOME/Library/pnpm"; [[ $OSTYPE == linux* ]] && export PNPM_HOME="$HOME/.local/share/pnpm"
+path=($PNPM_HOME $path)
+
+# History
+HISTFILE=$HOME/.zsh_history HISTSIZE=100000 SAVEHIST=100000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_IGNORE_SPACE EXTENDED_HISTORY
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS INTERACTIVE_COMMENTS NO_BEEP
+
+# Completion
+autoload -Uz compinit && compinit -C
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*:descriptions' format '%F{214}-- %d --%f'
+
+# Let Warp's input editor own history navigation and completion widgets.
+if [[ ${TERM_PROGRAM:-} != WarpTerminal ]]; then
+  bindkey -e
+  bindkey '^[[A' history-search-backward
+  bindkey '^[[B' history-search-forward
+fi
+
+# NVM (lazy-ish: load only if present)
+export NVM_DIR="$HOME/.nvm"
+for f in "$NVM_DIR/nvm.sh" "$(brew --prefix nvm 2>/dev/null)/nvm.sh"; do
+  [[ -s $f ]] && source "$f" --no-use && break
+done
+
+# Gruvbox for the CLI tools
+export BAT_THEME="gruvbox-dark"
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border=rounded --info=inline \
+  --color=bg+:#3c3836,bg:-1,spinner:#fb4934,hl:#928374,fg:#ebdbb2,header:#928374 \
+  --color=info:#8ec07c,pointer:#fb4934,marker:#fb4934,fg+:#ebdbb2,prompt:#fe8019,hl+:#fabd2f,border:#665c54"
+export EZA_COLORS="da=38;2;146;131;116:uu=38;2;214;153;54"
+
+ZSH_PLUGINS="$(brew --prefix 2>/dev/null)/share"
+if [[ ${TERM_PROGRAM:-} != WarpTerminal ]]; then
+  [[ -r $ZSH_PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source $ZSH_PLUGINS/zsh-autosuggestions/zsh-autosuggestions.zsh
+  ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#665c54'
+  (( $+commands[fzf] )) && source <(fzf --zsh)
+fi
+
+(( $+commands[zoxide] ))   && eval "$(zoxide init zsh --cmd cd)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+
+source "${${(%):-%x}:A:h}/aliases.zsh"
+[[ -r $HOME/.zshrc.local ]] && source $HOME/.zshrc.local
+
+# Load shell highlighting last. Warp highlights its own input.
+if [[ ${TERM_PROGRAM:-} != WarpTerminal && -r $ZSH_PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source $ZSH_PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+  typeset -A ZSH_HIGHLIGHT_STYLES
+  ZSH_HIGHLIGHT_STYLES[command]='fg=#b8bb26'
+  ZSH_HIGHLIGHT_STYLES[builtin]='fg=#8ec07c'
+  ZSH_HIGHLIGHT_STYLES[alias]='fg=#b8bb26'
+  ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#fb4934'
+  ZSH_HIGHLIGHT_STYLES[path]='fg=#83a598,underline'
+  ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#fabd2f'
+  ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#fabd2f'
+fi
+true

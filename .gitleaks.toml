@@ -1,0 +1,3 @@
+title = "little.setup GitLeaks Config"
+[extend]
+useDefault = true

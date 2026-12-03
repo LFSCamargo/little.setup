@@ -1,0 +1,8 @@
+[package]
+name = "little-developer-tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+little-core.workspace = true

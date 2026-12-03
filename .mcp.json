@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "ai-memory": {
+      "command": "npx",
+      "args": ["-y", "@akitaonrails/ai-memory-mcp@latest"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@1.0.21"]
+    },
+    "nx": {
+      "command": "npx",
+      "args": ["-y", "nx-mcp@0.1.5"]
+    }
+  }
+}

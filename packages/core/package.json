@@ -1,0 +1,11 @@
+{
+  "name": "@little.setup/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rust backbone: model, events, executor",
+  "scripts": {
+    "build": "cargo build --release -p little-core",
+    "test": "cargo test -p little-core",
+    "typecheck": "cargo check -p little-core"
+  }
+}

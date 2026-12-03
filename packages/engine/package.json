@@ -1,0 +1,11 @@
+{
+  "name": "@little.setup/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "little-engine binary (NDJSON over stdout)",
+  "scripts": {
+    "build": "cargo build --release -p little-engine",
+    "test": "cargo test -p little-engine",
+    "typecheck": "cargo check -p little-engine"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@little.setup/dotfiles",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rust crate: terminal/fonts/git/nvim + config assets",
+  "scripts": {
+    "build": "cargo build --release -p little-dotfiles",
+    "test": "cargo test -p little-dotfiles",
+    "typecheck": "cargo check -p little-dotfiles"
+  }
+}
