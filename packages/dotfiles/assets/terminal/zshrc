@@ -42,6 +42,31 @@ for f in "$NVM_DIR/nvm.sh" "$(brew --prefix nvm 2>/dev/null)/nvm.sh"; do
   [[ -s $f ]] && source "$f" --no-use && break
 done
 
+# BunVM
+export BUNVM_DIR="${BUNVM_DIR:-$HOME/.bunvm}"
+[[ -r $BUNVM_DIR/bunvm.sh ]] && source "$BUNVM_DIR/bunvm.sh"
+
+# Go Version Manager
+export GVM_ROOT="${GVM_ROOT:-$HOME/.gvm}"
+if [[ -r $GVM_ROOT/scripts/gvm ]]; then
+  function little-load-gvm {
+    # GVM installs its own cd wrapper, which would bypass the shared override logic.
+    setopt localoptions noautopushd
+    local original_dir=$PWD OLDPWD=$OLDPWD saved_cd=${functions[cd]-}
+    builtin cd -q /
+    source "$GVM_ROOT/scripts/gvm"
+    if [[ -n $saved_cd ]]; then
+      functions[cd]=$saved_cd
+    else
+      unfunction cd 2>/dev/null || true
+    fi
+    unfunction __gvm_oldcd 2>/dev/null || true
+    builtin cd -q -- "$original_dir"
+  }
+  little-load-gvm
+  unfunction little-load-gvm
+fi
+
 # Gruvbox for the CLI tools
 export BAT_THEME="gruvbox-dark"
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
@@ -63,6 +88,8 @@ fi
 
 source "${${(%):-%x}:A:h}/aliases.zsh"
 [[ -r $HOME/.zshrc.local ]] && source $HOME/.zshrc.local
+
+source "${${(%):-%x}:A:h}/runtime-versions.zsh"
 
 # Load shell highlighting last. Warp highlights its own input.
 if [[ ${TERM_PROGRAM:-} != WarpTerminal && -r $ZSH_PLUGINS/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then

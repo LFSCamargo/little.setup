@@ -36,6 +36,22 @@ bun run little -- list
 bun run little -- install developer-tools --dry-run
 ```
 
+### Runtime versions
+
+The developer-tools bootstrap installs rustup, BunVM, nvm, and GVM. The linked Zsh config reads
+project versions on startup and when changing directories, including from nested directories.
+
+| Runtime | Project file                              | Install another version            |
+| ------- | ----------------------------------------- | ---------------------------------- |
+| Rust    | `rust-toolchain.toml` or `rust-toolchain` | `rustup toolchain install nightly` |
+| Bun     | `.bun-version`                            | `bunvm install 1.4.5`              |
+| Node    | `.nvmrc`                                  | `nvm install 22`                   |
+| Go      | `.go-version`                             | `gvm install go1.27.4 -B`          |
+
+Use `runtime-use bun 1.4.5` to switch Bun in the current shell, and `runtime-use bun project`
+to follow project pins again. The same commands accept `rust`, `node`, and `go`. Manual selections
+survive `cd` for that shell session, and the commands leave the project files untouched.
+
 ## Agent skills and rules
 
 `.ai/` is the only place skills and rules are written. `bun run skills:sync` creates a small pointer

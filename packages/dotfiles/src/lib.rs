@@ -77,7 +77,7 @@ mod tests {
 
     #[test]
     fn assets_exist() {
-        for f in ["terminal/zshrc", "terminal/starship.toml", "terminal/aliases.zsh", "git/.gitconfig"] {
+        for f in ["terminal/zshrc", "terminal/runtime-versions.zsh", "terminal/starship.toml", "terminal/aliases.zsh", "git/.gitconfig"] {
             assert!(assets_dir().join(f).exists(), "{f}");
         }
     }
