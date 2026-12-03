@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#terminal-setup">Terminal setup</a> ·
   <a href="#cli-tour">CLI tour</a> ·
@@ -19,9 +20,20 @@
 
 Pick the developer tools, desktop apps, and dotfiles you want from the terminal menu. Run **Doctor** to see what’s installed, preview an install with `--dry-run`, or update everything you already have.
 
+## Install
+
+Copy this command to install the latest compiled release for macOS or Linux on ARM64 or x86-64.
+
+```sh
+curl -fsSL https://github.com/LFSCamargo/little.setup/releases/latest/download/install.sh | bash
+```
+
+Run `~/.local/bin/little` to open the menu, or `little` if `~/.local/bin` is on your `PATH`.
+The installer verifies the archive’s SHA-256 checksum. You can also download the script, compiled archives, and checksums from [GitHub Releases](https://github.com/LFSCamargo/little.setup/releases/latest).
+
 ## Quick start
 
-You’ll need **Bun** to install dependencies, **Node.js** to run the CLI, and **Rust with Cargo** to build the engine.
+To build from source, you’ll need **Bun** to install dependencies, **Node.js** to run the CLI, and **Rust with Cargo** to build the engine.
 
 ```bash
 git clone https://github.com/LFSCamargo/little.setup.git
